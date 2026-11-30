@@ -1,7 +1,9 @@
-import CosmicParticles from "./components/CosmicParticles";
+
 import { motion } from "motion/react";
 import CosmicScene from "./scene/CosmicScene";
-import DustReveal from "./components/DustReveal";
+import CosmicParticles from "./components/CosmicParticles";
+import CinematicCliff from "./components/CinematicCliff";
+
 
 const projects = [
   {
@@ -52,24 +54,19 @@ const skillGroups = [
   },
 ];
 
-const fadeUp = {
-  hidden: { opacity: 0, y: 35 },
-  visible: {
-    opacity: 1,
-    y: 0,
-    transition: { duration: 0.8, ease: [0.22, 1, 0.36, 1] },
-  },
-};
-
-
 function Reveal({ children, className = "" }) {
   return (
-    <DustReveal className={className}>
+    <motion.div
+      className={className}
+      initial={{ opacity: 0, y: 24 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, amount: 0.15 }}
+      transition={{ duration: 0.7, ease: "easeOut" }}
+    >
       {children}
-    </DustReveal>
+    </motion.div>
   );
 }
-
 
 function SectionTitle({ eyebrow, title, description }) {
   return (
@@ -104,6 +101,7 @@ function Navigation() {
 function Hero() {
   return (
     <section id="home" className="hero-section">
+      
       <div className="hero-content">
         <Reveal>
           <span className="eyebrow hero-eyebrow">
@@ -218,9 +216,7 @@ function Skills() {
       <div className="skills-grid">
         {skillGroups.map((group, index) => (
           <Reveal key={group.title} className="skill-card">
-            <span className="skill-index">
-              0{index + 1}
-            </span>
+            <span className="skill-index">0{index + 1}</span>
 
             <h3>{group.title}</h3>
 
@@ -319,10 +315,12 @@ function Research() {
         <div className="patent-card">
           <span className="info-label">PATENT PUBLICATION</span>
           <h3>Intelligent Animal Repelling System</h3>
+
           <p>
             Technology-oriented crop protection through an ultrasonic
             sound emission system.
           </p>
+
           <span className="patent-number">
             Application: 202441091295
           </span>
@@ -331,10 +329,12 @@ function Research() {
         <div className="patent-card">
           <span className="info-label">PATENT PUBLICATION</span>
           <h3>AI-Driven Ultrasonic Frequency Animal Repeller System</h3>
+
           <p>
             An advancement incorporating computer vision, image
             enhancement, thermal vision and power-source switching.
           </p>
+
           <span className="patent-number">
             Application: 202641124069
           </span>
@@ -439,9 +439,7 @@ function Achievements() {
       <div className="achievement-grid">
         {achievements.map((achievement, index) => (
           <Reveal key={achievement.title} className="achievement-card">
-            <span className="achievement-number">
-              0{index + 1}
-            </span>
+            <span className="achievement-number">0{index + 1}</span>
 
             <h3>{achievement.title}</h3>
 
@@ -518,10 +516,13 @@ function Contact() {
 export default function App() {
   return (
     <>
+      <CinematicCliff />
+
       <CosmicScene />
       <CosmicParticles />
 
       <div className="portfolio-overlay">
+        
         <Navigation />
         <Hero />
         <About />

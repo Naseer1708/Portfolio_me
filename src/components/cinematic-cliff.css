@@ -1,0 +1,88 @@
+/* ============================= */
+/* SKY + MOUNTAINS LAYER        */
+/* ============================= */
+
+.landscape-background {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+
+  height: 70vh;
+  min-height: 500px;
+
+  background-image: url("/mountains-sky-background.png");
+  background-repeat: no-repeat;
+  background-size: 100% 100%;
+  background-position: center bottom;
+
+  filter: brightness(0.65) saturate(0.85);
+
+  mask-image: linear-gradient(
+    to bottom,
+    transparent 0%,
+    transparent 10%,
+    rgba(0, 0, 0, 0.25) 25%,
+    rgba(0, 0, 0, 0.65) 42%,
+    black 60%
+  );
+
+  -webkit-mask-image: linear-gradient(
+    to bottom,
+    transparent 0%,
+    transparent 10%,
+    rgba(0, 0, 0, 0.25) 25%,
+    rgba(0, 0, 0, 0.65) 42%,
+    black 60%
+  );
+}
+
+/* ============================= */
+/* CLIFF FOREGROUND              */
+/* ============================= */
+
+.landscape-cliff {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+
+  height: 30vh;
+  min-height: 200px;
+
+  background-image: url("/cliff-foreground.png");
+  background-repeat: no-repeat;
+  background-size: 100% 100%;
+  background-position: center bottom;
+
+  filter: brightness(0.45);
+}
+
+/* ============================= */
+/* MOBILE ADJUSTMENTS             */
+/* ============================= */
+
+@media (max-width: 768px) {
+  .landscape-background {
+    height: 75vh;
+    min-height: 400px;
+  }
+
+  .landscape-cliff {
+    height: 35vh;
+    min-height: 220px;
+  }
+}
+
+/* LANDSCAPE CONTAINER: scoped to Hero */
+.cinematic-landscape {
+  position: fixed;
+  inset: 0;
+
+  width: 100%;
+  height: 100vh;
+
+  pointer-events: none;
+  overflow: hidden;
+  z-index: 1;
+}

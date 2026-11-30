@@ -1,4 +1,3 @@
-
 import { useEffect, useRef } from "react";
 
 export default function CosmicParticles() {
@@ -15,12 +14,14 @@ export default function CosmicParticles() {
     let mouse = { x: -1000, y: -1000 };
     let cursorParticles = [];
     let dustParticles = [];
+    let wormParticles = [];
     let meteors = [];
 
     let scrollProgress = 0;
     let meteorTimer = 0;
 
     const AMBIENT_COUNT = 650;
+    const WORM_COUNT = 115;
     const MAX_CURSOR_PARTICLES = 180;
 
     const colors = [
@@ -31,6 +32,20 @@ export default function CosmicParticles() {
       [235, 220, 255],
       [170, 140, 230],
     ];
+
+    const randomColor = () =>
+      colors[Math.floor(Math.random() * colors.length)];
+
+    // Light-worm cluster state
+    const worm = {
+      active: false,
+      x: 0,
+      y: 0,
+      targetX: 0,
+      targetY: 0,
+      vx: 0,
+      vy: 0,
+    };
 
     const resize = () => {
       width = window.innerWidth;
@@ -49,7 +64,7 @@ export default function CosmicParticles() {
 
     const createAmbientDust = () => {
       dustParticles = Array.from({ length: AMBIENT_COUNT }, () => {
-        const color = colors[Math.floor(Math.random() * colors.length)];
+        const color = randomColor();
 
         return {
           x: Math.random() * width,
@@ -60,8 +75,56 @@ export default function CosmicParticles() {
           vy: (Math.random() - 0.5) * 0.22,
           phase: Math.random() * Math.PI * 2,
           color,
+          isWorm: false,
         };
       });
+    };
+
+    // Assign orbital paths with varied radii and clearly visible speeds.
+    const assignWormTargets = () => {
+      wormParticles.forEach((p) => {
+        p.orbitAngle = Math.random() * Math.PI * 2;
+        p.orbitRadius = Math.sqrt(Math.random()) * 100;
+        p.orbitSpeed = (0.004 + Math.random() * 0.009) *
+          (Math.random() < 0.5 ? -1 : 1);
+        p.orbitTilt = 0.65 + Math.random() * 0.7;
+      });
+    };
+
+    const handleClick = (event) => {
+      // On first click, select a small portion of the existing ambient dust.
+      if (!worm.active) {
+        const available = dustParticles.filter((p) => !p.isWorm);
+
+        wormParticles = [];
+
+        for (let i = 0; i < WORM_COUNT && available.length > 0; i++) {
+          const index = Math.floor(Math.random() * available.length);
+          const particle = available.splice(index, 1)[0];
+
+          particle.isWorm = true;
+          wormParticles.push(particle);
+        }
+
+        // Start the swarm from the particles' current positions.
+        worm.x =
+          wormParticles.reduce((sum, p) => sum + p.x, 0) /
+          Math.max(wormParticles.length, 1);
+
+        worm.y =
+          wormParticles.reduce((sum, p) => sum + p.y, 0) /
+          Math.max(wormParticles.length, 1);
+
+        worm.vx = 0;
+        worm.vy = 0;
+
+        worm.active = true;
+      }
+
+      worm.targetX = event.clientX;
+      worm.targetY = event.clientY;
+
+      assignWormTargets();
     };
 
     const handleMouseMove = (event) => {
@@ -69,7 +132,7 @@ export default function CosmicParticles() {
       mouse.y = event.clientY;
 
       for (let i = 0; i < 5; i++) {
-        const color = colors[Math.floor(Math.random() * colors.length)];
+        const color = randomColor();
 
         cursorParticles.push({
           x: mouse.x + (Math.random() - 0.5) * 8,
@@ -115,8 +178,11 @@ export default function CosmicParticles() {
       });
     };
 
+    // Original ambient dust, excluding particles currently in the worm swarm.
     const drawAmbientDust = () => {
       dustParticles.forEach((p) => {
+        if (p.isWorm) return;
+
         p.x += p.vx;
         p.y += p.vy;
         p.phase += 0.015;
@@ -131,7 +197,6 @@ export default function CosmicParticles() {
 
         const [r, g, b] = p.color;
 
-        // Larger grains create soft luminous dust.
         if (p.size > 1.15) {
           ctx.beginPath();
           ctx.arc(p.x, p.y, p.size * 3.8, 0, Math.PI * 2);
@@ -153,6 +218,53 @@ export default function CosmicParticles() {
       });
     };
 
+    // Click-driven orbital dust swarm, using the existing ambient particles.
+    const drawLightWorms = () => {
+      if (!worm.active) return;
+
+      // Smoothly move the swarm's centre toward the clicked spot.
+      const dx = worm.targetX - worm.x;
+      const dy = worm.targetY - worm.y;
+      worm.vx += dx * 0.0035;
+      worm.vy += dy * 0.0035;
+      worm.vx *= 0.94;
+      worm.vy *= 0.94;
+      worm.x += worm.vx;
+      worm.y += worm.vy;
+
+      wormParticles.forEach((p) => {
+        p.orbitAngle += p.orbitSpeed;
+        p.phase += 0.012;
+
+        // Slightly elliptical, continuously moving orbital paths.
+        const breathing = Math.sin(p.phase * 1.4) * 7;
+        const radius = p.orbitRadius + breathing;
+        const targetX = worm.x + Math.cos(p.orbitAngle) * radius;
+        const targetY = worm.y + Math.sin(p.orbitAngle) * radius * p.orbitTilt;
+
+        // Follow the moving orbit target directly with smooth interpolation.
+        // This avoids the heavily damped spring that made the particles appear static.
+        p.x += (targetX - p.x) * 0.075;
+        p.y += (targetY - p.y) * 0.075;
+
+        const [r, g, b] = p.color;
+        const shimmer = 0.75 + Math.sin(p.phase * 2) * 0.25;
+        const alpha = Math.min(p.opacity * shimmer * 1.8, 1);
+
+        if (p.size > 0.8) {
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.size * 3.5, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(${r}, ${g}, ${b}, ${alpha * 0.20})`;
+          ctx.fill();
+        }
+
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.size * 0.9, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(${r}, ${g}, ${b}, ${alpha})`;
+        ctx.fill();
+      });
+    };
+
     const drawCursorTrail = () => {
       cursorParticles.forEach((p) => {
         p.x += p.vx;
@@ -168,13 +280,7 @@ export default function CosmicParticles() {
         const [r, g, b] = p.color;
 
         ctx.beginPath();
-        ctx.arc(
-          p.x,
-          p.y,
-          p.size * p.life,
-          0,
-          Math.PI * 2
-        );
+        ctx.arc(p.x, p.y, p.size * p.life, 0, Math.PI * 2);
 
         ctx.fillStyle = `rgba(${r}, ${g}, ${b}, ${p.life * 0.85})`;
 
@@ -234,6 +340,7 @@ export default function CosmicParticles() {
       ctx.clearRect(0, 0, width, height);
 
       drawAmbientDust();
+      drawLightWorms();
       drawCursorTrail();
 
       meteorTimer++;
@@ -266,6 +373,7 @@ export default function CosmicParticles() {
 
     window.addEventListener("resize", resize);
     window.addEventListener("mousemove", handleMouseMove);
+    window.addEventListener("click", handleClick);
     window.addEventListener("scroll", handleScroll, { passive: true });
 
     animate();
@@ -275,6 +383,7 @@ export default function CosmicParticles() {
 
       window.removeEventListener("resize", resize);
       window.removeEventListener("mousemove", handleMouseMove);
+      window.removeEventListener("click", handleClick);
       window.removeEventListener("scroll", handleScroll);
     };
   }, []);
