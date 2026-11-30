@@ -1,4 +1,4 @@
-# Sohel — Cosmic Portfolio
+# Sohel — Into The Unknown
 
 A React + Vite + Tailwind CSS portfolio concept. The scene is drawn with SVG/CSS and the starfield/meteors are generated in Canvas; no background image assets are used.
 
