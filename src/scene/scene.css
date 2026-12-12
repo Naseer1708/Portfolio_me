@@ -12,18 +12,7 @@
 }
 
 /* The original cliff scene */
-.scene-image {
-  position: absolute;
-  inset: 0;
 
-  background-image: url("/space-cliff.png");
-  background-size: cover;
-  background-position: center center;
-  background-repeat: no-repeat;
-
-  transform: scale(1.04);
-  will-change: transform;
-}
 
 /* Darken the scenery without hiding its beauty */
 .scene-atmosphere {
@@ -129,4 +118,22 @@
   .scene-nebula {
     animation: none;
   }
+}
+.cosmic-scene {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  overflow: hidden;
+}
+
+.cosmic-scene .scene-image,
+.cosmic-scene .scene-atmosphere,
+.cosmic-scene .scene-nebula,
+.cosmic-scene .scene-vignette {
+  pointer-events: none;
+}
+
+.cosmic-scene canvas {
+  pointer-events: none;
 }

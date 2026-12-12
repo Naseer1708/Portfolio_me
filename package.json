@@ -1,23 +1,29 @@
 {
-  "name": "sohel",
+  "name": "cinematic-journey",
   "private": true,
-  "version": "1.0.0",
+  "version": "0.1.0",
   "type": "module",
   "scripts": {
+    "bake": "node scripts/bake-world.mjs",
+    "predev": "node scripts/bake-world.mjs --if-missing",
     "dev": "vite",
-    "build": "node ./node_modules/vite/bin/vite.js build",
+    "prebuild": "node scripts/bake-world.mjs --if-missing",
+    "build": "vite build",
     "preview": "vite preview"
   },
   "dependencies": {
-    "@vitejs/plugin-react": "latest",
-    "lucide-react": "latest",
-    "motion": "^14.14.0",
-    "react": "latest",
-    "react-dom": "latest",
-    "vite": "latest"
+    "@fontsource/bodoni-moda": "^5.3.1",
+    "@fontsource/instrument-serif": "^5.3.1",
+    "@fontsource/inter": "^5.3.1",
+    "@react-three/fiber": "8.15.19",
+    "gsap": "^3.12.5",
+    "motion": "^15.0.1",
+    "react": "18.2.0",
+    "react-dom": "18.2.0",
+    "three": "0.160.0"
   },
   "devDependencies": {
-    "@tailwindcss/vite": "latest",
-    "tailwindcss": "latest"
+    "@vitejs/plugin-react": "^4.2.1",
+    "vite": "^5.2.0"
   }
 }
