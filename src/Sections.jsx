@@ -3,7 +3,7 @@ const Eyebrow = ({ n, t }) => <p className="eyebrow" data-split="words"><b>{n}</
 export const SECTIONS = [
   { id: 'welcome', label: 'Welcome', tick: false, at: 0, a: 0, side: 'left welcome', node: (<>
       <p className="eyebrow" data-split="words"><i />Welcome</p>
-      <h1 data-split="chars">Entering the <em>portfolio</em></h1>
+      <h1 data-split="chars">Entering the <em>portfolio (Under Development)</em></h1>
       <p className="hint" data-split="words">Scroll to begin the journey</p><span className="arrow" /></>) },
   { id: 'intro', label: 'Intro', at: 0, a: .045, side: 'left', node: (<>
       <p className="eyebrow" data-split="words"><i />AI &amp; Machine Learning</p>
